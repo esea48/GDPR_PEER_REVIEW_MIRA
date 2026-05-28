@@ -1,0 +1,30 @@
+Data Processing Brief — dena Weekly Report Agent
+Author: Mira Raab Date: May 2026 Purpose: Teammate exchange — kick-off of peer GDPR review
+
+What the system does
+The dena Weekly Report Agent is a fully automated pipeline that runs every Monday morning without human intervention. It scans two German public news sources for articles published in the past seven days that mention the German Energy Agency (dena) or one of five configured topic areas (e.g. energy transition, grid infrastructure). It feeds those articles into a language model, which writes a structured German-language briefing report. That report is converted to audio via text-to-speech, saved as an MP3, and emailed to a single recipient. No human reviews or approves the output before delivery.
+
+What personal data the system processes
+1. Recipient email address (RECIPIENT_EMAIL) A single email address configured by the operator as an environment variable. It is used to deliver the weekly briefing via email and is held in the runtime environment for as long as the system is active.
+2. Names and identifying information of individuals mentioned in news articles Public news articles routinely name politicians, executives, public officials, and other identifiable individuals. These articles — including the names and statements they contain — are passed to a third-party language model API for summarization. The resulting briefing reproduces summaries of those articles, including the names that appeared in them. The individuals concerned are public figures; the source material is published journalism. Articles about energy policy regularly include political opinions and positions of named officials.
+What is not personal data in this system:
+
+API credentials (OpenAI, NewsAPI, Resend keys) — technical secrets, not personal data
+Article metadata in isolation (headlines, URLs, publication dates)
+The report structure template (Zusammenfassung, Kernthemen, Trends, Risiken, Ausblick)
+
+
+Where the data comes from
+   Data Source     Recipient email address Operator-configured environment variable   News article content (headlines, summaries) NewsAPI — keyword query, 7-day rolling window   News article content (headlines, summaries) Tagesschau public RSS feed — keyword filter   Topic and keyword configuration industries.yaml file maintained by the developer
+What the data is used for
+   Purpose Data involved     Delivering the weekly briefing to the recipient Recipient email address   Generating a structured news summary via language model Article content, including names of individuals mentioned   Storing reports for later reference and trend review Generated report files (.md and .mp3), saved to a local reports/ directory
+Who processes the data
+   Entity What they do     Developer / Operator Builds, configures, and runs the full pipeline; is also the sole recipient   OpenAI API Receives article text and generates the briefing via LLM inference   Resend API Receives the recipient email address and MP3 attachment; dispatches the email   Railway Hosts the runtime environment; stores environment variables including the recipient email address   NewsAPI Supplies public article metadata in response to keyword queries   Tagesschau RSS Supplies a public RSS feed filtered by keyword
+Where the data is stored and processed
+   Data Location     Recipient email address Railway runtime environment — US-based infrastructure   Article content during LLM processing OpenAI API servers — US-based   Email dispatch (recipient address + attachment) Resend API servers — US-based   Generated reports (.md and .mp3 files) Local reports/ directory on the operator's machine / deployment environment   All three active vendors — OpenAI, Resend, and Railway — are based in the United States. Data therefore leaves the EU on every run of the system.
+
+Does the system make decisions that affect people?
+No. The output is an informational text and audio summary for the operator's personal use. The system produces no score, no ranking, no flag, and no recommendation that determines or influences any outcome for any identifiable individual. The recipient reads the report and acts on their own judgment.
+
+Current scale and deployment context
+The system currently operates as a personal productivity tool with one operator who is also the sole recipient. It is deployed on Railway and runs on a fixed weekly schedule. There are no other users, no customer-facing interface, and no external subscribers. The operator built and maintains the system individually as a course project.
